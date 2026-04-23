@@ -6,19 +6,33 @@
 <div class="text-center">
     <h1 class="display-4">Welcome To My SpendingList </h1>
 
-    <div class="mt-3">
-        <a asp-controller="Home" asp-action="Expenses" class="btn btn-primary">Overview</a>
-        <a asp-controller="Home" asp-action="CreateEditExpense" class="btn btn-secondary">Create new</a>
+    @if (User?.Identity?.IsAuthenticated ?? false)
+    {
+        <div class="mt-3">
+            <a asp-controller="Home" asp-action="Expenses" class="btn btn-primary">Overview</a>
+            <a asp-controller="Home" asp-action="CreateEditExpense" class="btn btn-secondary">Create new</a>
+        </div>
+
+        <h2 class="mt-4">Expenses</h2>
+    }
+    else
+    {
+        <div class="mt-3">
+            <a asp-controller="Home" asp-action="Expenses" class="btn btn-primary">Overview</a>
+            <a asp-controller="Home" asp-action="CreateEditExpense" class="btn btn-secondary ms-2">Create new</a>
+        </div>
+
+        <p class="mt-4 text-muted">Please log in to view and manage your expenses.</p>
+    }
+</div>
+
+@if (User?.Identity?.IsAuthenticated ?? false)
+{
+    <hr class="mt-4" />
+    <div class="mt-3 mb-3 text-center">
+        <h3 class="fw-bold">Total: @string.Format("{0:C}", (decimal)(ViewBag.Total ?? 0m))</h3>
     </div>
 
-    <h2 class="mt-4">Expenses</h2>
-
-</div>
-
-<hr class="mt-4" />
-<div class="mt-3 mb-3 text-center">
-    <h3 class="fw-bold">Total: @string.Format("{0:C}", (decimal)(ViewBag.Total ?? 0m))</h3>
-</div>
     @if (Model != null && Model.Any())
     {
         <div class="table-responsive">
@@ -56,4 +70,4 @@
     {
         <p>No expenses yet. Create one using the button above.</p>
     }
-</div>
+}

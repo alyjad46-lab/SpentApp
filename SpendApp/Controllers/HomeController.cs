@@ -1,17 +1,27 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using SpendApp.Models;
 using System.Linq;
 using System.Diagnostics;
 
 namespace SpendApp.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
+        [AllowAnonymous]
         public IActionResult Index()
         {
-            var items = Services.ExpenseStore.GetAll();
-            ViewBag.Total = items.Sum(x => x.value);
-            return View(items);
+            if (User?.Identity?.IsAuthenticated ?? false)
+            {
+                var items = Services.ExpenseStore.GetAll();
+                ViewBag.Total = items.Sum(x => x.value);
+                return View(items);
+            }
+
+            // Anonymous users see no details
+            ViewBag.Total = 0m;
+            return View(Enumerable.Empty<Models.Expense>());
         }
 
         public IActionResult Expenses()
@@ -65,12 +75,14 @@ namespace SpendApp.Controllers
         }
 
 
+        [AllowAnonymous]
         public IActionResult Privacy()
         {
             return View();
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        [AllowAnonymous]
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
